@@ -1,0 +1,10 @@
+<?php
+require __DIR__.'/config.php'; require_login();
+$counts=[
+ 'posts'=>(int)db()->query('SELECT COUNT(*) FROM posts')->fetchColumn(),
+ 'pages'=>(int)db()->query('SELECT COUNT(*) FROM pages')->fetchColumn(),
+ 'media'=>(int)db()->query('SELECT COUNT(*) FROM media')->fetchColumn(),
+ 'users'=>(int)db()->query('SELECT COUNT(*) FROM users')->fetchColumn()
+];
+$recent=db()->query('SELECT id,title,status,updated_at FROM posts ORDER BY updated_at DESC LIMIT 5')->fetchAll();
+?><!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | VS_Team</title><link rel="stylesheet" href="style.css"><body><div class="shell"><?php include 'nav.php';?><main class="main"><header class="topbar"><b>Dashboard</b><span class="user-chip"><?=e($_SESSION['user_name'])?> · <?=e($_SESSION['role'])?></span></header><section class="content"><div class="welcome"><div><p class="eyebrow">OVERVIEW</p><h1>Welcome back, <?=e($_SESSION['user_name'])?>.</h1><p class="muted">Manage your content and website settings.</p></div><a class="primary button-link" href="posts.php?action=new">＋ Create post</a></div><div class="stats"><?php foreach(['posts'=>'Posts','pages'=>'Pages','media'=>'Media files','users'=>'Users'] as $k=>$label):?><div class="stat"><span class="muted"><?=e($label)?></span><strong><?=$counts[$k]?></strong><small>In your workspace</small></div><?php endforeach;?></div><div class="panel"><div class="panel-head"><div><h2>Recent posts</h2><p class="muted">Latest content changes</p></div><a href="posts.php">View all →</a></div><?php if(!$recent):?><div class="empty">No posts yet. Create your first post.</div><?php else:?><div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody><?php foreach($recent as $p):?><tr><td><b><?=e($p['title'])?></b></td><td><span class="pill <?=e($p['status'])?>"><?=e(ucfirst($p['status']))?></span></td><td><?=e($p['updated_at'])?></td><td><a href="posts.php?action=edit&id=<?=$p['id']?>">Edit</a></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></div></section></main></div></body></html>
